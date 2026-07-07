@@ -21,6 +21,8 @@ pip install -r requirements.txt
 
 ### 2. 配置 LLM API Key
 
+仓库中提供了 `.env.example` 作为配置模板，但真实 API Key 不应写入代码或提交到 GitHub。当前项目默认从系统环境变量读取配置：
+
 ```bash
 # Linux/Mac
 export LLM_API_KEY="你的DeepSeek API Key"
@@ -30,6 +32,14 @@ $env:LLM_API_KEY="你的DeepSeek API Key"
 ```
 
 默认使用 DeepSeek API（国内直连），也可在 `backend/config.py` 中切换到任何 OpenAI 兼容接口。
+
+如果要长期保存本机环境变量，Windows PowerShell 可以使用：
+
+```powershell
+setx LLM_API_KEY "你的DeepSeek API Key"
+```
+
+执行后需要重新打开终端窗口。
 
 ### 3. 启动服务
 
@@ -60,6 +70,14 @@ curl -X POST http://localhost:8000/api/v1/knowledge/upload \
 ```
 
 或在界面中直接上传/手动录入。
+
+## 上传 GitHub 前注意事项
+
+- 不要提交真实 API Key、`.env`、证书或 token。
+- 不要提交 `data/` 目录；其中包含本地 SQLite 数据库、Chroma 向量索引、问答/工作流历史等运行时数据。
+- `.env.example` 只放占位符，用来说明需要哪些环境变量。
+- clone 项目后需要重新设置 `LLM_API_KEY`，并重新导入本地知识库文档。
+- 提交前可以运行 `git grep -n "sk-" HEAD` 检查历史提交中是否存在明显的 API Key。
 
 ## 技术栈
 
@@ -123,6 +141,7 @@ interview-prep/
 │   └── api/                 # API 路由
 ├── frontend/                # SPA 前端
 ├── sample_data/             # 示例数据
+├── .env.example             # 环境变量模板（不包含真实密钥）
 ├── data/                    # 运行时数据（SQLite + ChromaDB）
 ├── ARCHITECTURE.md          # 架构设计文档
 └── README.md
