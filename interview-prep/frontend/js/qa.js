@@ -45,7 +45,7 @@ function renderQAPage(container) {
         + '<div class="flex gap-3 qa-input-row"><input id="qa-input" type="text" placeholder="输入你的问题，例如：事务隔离级别包括哪些？" class="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent" onkeydown="if(event.key===\'Enter\')askQuestion()"><button onclick="askQuestion()" id="qa-btn" class="primary-btn shrink-0">提问</button></div>'
         + '</div>'
         + '<div id="qa-result" class="space-y-6">'
-        + (qaHistory.length === 0 ? renderQaEmptyState() : buildQaResultCard(qaHistory[qaHistory.length - 1]))
+        + renderQaEmptyState()
         + '</div>'
         + '</div>'
         + '<aside class="surface-card p-4 h-fit lg:sticky lg:top-8"><div class="flex items-center justify-between mb-3"><div><h3 class="section-title">问答记录</h3><p class="section-note mt-1">点击可回看详情</p></div>' + (qaHistory.length > 0 ? '<button onclick="clearQaHistory()" class="danger-btn min-h-0 px-2 py-1 text-xs">清空</button>' : '') + '</div><div id="qa-history-list" class="space-y-1 max-h-[60vh] overflow-y-auto">' + renderQaHistoryList() + '</div></aside>'

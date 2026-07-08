@@ -55,7 +55,7 @@ function testSavesHistoryToLocalStorage() {
     assert.strictEqual(saved[0].question, 'What is Redis?');
 }
 
-function testRenderPageShowsLoadedHistoryInMainResults() {
+function testRenderPageKeepsMainResultEmptyWhenHistoryExists() {
     const savedHistory = [{ question: 'Is HashMap thread safe?', web_answer: { answer: 'No' } }];
     const loaded = loadQaModule({ [STORAGE_KEY]: JSON.stringify(savedHistory) });
     const container = { innerHTML: '' };
@@ -63,7 +63,8 @@ function testRenderPageShowsLoadedHistoryInMainResults() {
     loaded.context.renderQAPage(container);
 
     assert.ok(container.innerHTML.includes('Is HashMap thread safe?'));
-    assert.ok(container.innerHTML.includes('No'));
+    assert.ok(container.innerHTML.includes('开始提问'));
+    assert.ok(!container.innerHTML.includes('No'));
 }
 
 function testIndexUsesVersionedQaScript() {
@@ -108,7 +109,7 @@ async function testAskQuestionClearsPreviousVisibleResult() {
 
 testLoadsHistoryFromLocalStorage();
 testSavesHistoryToLocalStorage();
-testRenderPageShowsLoadedHistoryInMainResults();
+testRenderPageKeepsMainResultEmptyWhenHistoryExists();
 testIndexUsesVersionedQaScript();
 testAskQuestionClearsPreviousVisibleResult().then(function() {
     console.log('qa history storage tests passed');

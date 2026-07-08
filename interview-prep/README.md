@@ -21,7 +21,7 @@ pip install -r requirements.txt
 
 ### 2. 配置 LLM API Key
 
-仓库中提供了 `.env.example` 作为配置模板，但真实 API Key 不应写入代码或提交到 GitHub。当前项目默认从系统环境变量读取配置：
+项目默认从系统环境变量读取 LLM 配置，可参考 `.env.example` 查看需要的字段：
 
 ```bash
 # Linux/Mac
@@ -31,7 +31,7 @@ export LLM_API_KEY="你的DeepSeek API Key"
 $env:LLM_API_KEY="你的DeepSeek API Key"
 ```
 
-默认使用 DeepSeek API（国内直连），也可在 `backend/config.py` 中切换到任何 OpenAI 兼容接口。
+默认使用 DeepSeek API。如需切换到其他 OpenAI 兼容接口，可以设置 `LLM_BASE_URL` 和 `LLM_MODEL`。
 
 如果要长期保存本机环境变量，Windows PowerShell 可以使用：
 
@@ -45,12 +45,12 @@ setx LLM_API_KEY "你的DeepSeek API Key"
 
 ```bash
 cd backend
-python -m uvicorn main:app --host 0.0.0.0 --port 8000
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 ### 4. 打开界面
 
-浏览器访问 `http://localhost:8000`，三个页面：
+浏览器访问 `http://127.0.0.1:8000`，三个页面：
 - **知识库**：上传/录入文档，查看分块
 - **智能问答**：基于知识库的 RAG 问答
 - **面试工作流**：粘贴 JD → 一站式生成准备计划
@@ -59,25 +59,17 @@ python -m uvicorn main:app --host 0.0.0.0 --port 8000
 
 ```bash
 # 通过 API 导入
-curl -X POST http://localhost:8000/api/v1/knowledge/upload \
+curl -X POST http://127.0.0.1:8000/api/v1/knowledge/upload \
   -F "file=@../sample_data/algorithms.md"
 
-curl -X POST http://localhost:8000/api/v1/knowledge/upload \
+curl -X POST http://127.0.0.1:8000/api/v1/knowledge/upload \
   -F "file=@../sample_data/java-interview.md"
 
-curl -X POST http://localhost:8000/api/v1/knowledge/upload \
+curl -X POST http://127.0.0.1:8000/api/v1/knowledge/upload \
   -F "file=@../sample_data/system-design.md"
 ```
 
 或在界面中直接上传/手动录入。
-
-## 上传 GitHub 前注意事项
-
-- 不要提交真实 API Key、`.env`、证书或 token。
-- 不要提交 `data/` 目录；其中包含本地 SQLite 数据库、Chroma 向量索引、问答/工作流历史等运行时数据。
-- `.env.example` 只放占位符，用来说明需要哪些环境变量。
-- clone 项目后需要重新设置 `LLM_API_KEY`，并重新导入本地知识库文档。
-- 提交前可以运行 `git grep -n "sk-" HEAD` 检查历史提交中是否存在明显的 API Key。
 
 ## 技术栈
 
@@ -87,14 +79,14 @@ curl -X POST http://localhost:8000/api/v1/knowledge/upload \
 | RAG 编排 | LlamaIndex | 文档解析、索引、检索 |
 | 向量数据库 | ChromaDB | 本地运行、零配置 |
 | Embedding | BAAI/bge-small-zh-v1.5 | 中文优化、本地运行 |
-| LLM | DeepSeek API (兼容 OpenAI) | 国内直连、便宜 |
+| LLM | DeepSeek API (兼容 OpenAI) | 大模型生成 |
 | 数据库 | SQLite + SQLAlchemy | 元数据存储 |
 | 工作流 | 自研轻量 DAG 引擎 | 拓扑排序 + 并行执行 |
 | 前端 | Vanilla JS + Tailwind CSS CDN | 无构建工具 |
 
 ## API 文档
 
-启动后访问 `http://localhost:8000/docs` 查看 Swagger UI。
+启动后访问 `http://127.0.0.1:8000/docs` 查看 Swagger UI。
 
 ### 知识库
 
